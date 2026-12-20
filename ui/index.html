@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>계정별 사용량 한도</title>
+  <link rel="stylesheet" href="panel.css">
+  <script src="panel.js" defer></script>
+  <script src="diagnostics.js" defer></script>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>계정별 사용량 한도</h1>
+      <ul id="accounts" aria-label="전체 계정"></ul>
+      <p id="no-accounts" hidden>표시할 계정이 없습니다. 계정 추가에서 시작하세요.</p>
+      <dialog id="remove-account" aria-labelledby="remove-title">
+        <h2 id="remove-title">계정의 사용량 표시를 제거할까요?</h2>
+        <p id="remove-target"></p>
+        <p>이 앱의 목록과 메뉴 막대에서만 제거합니다. 공식 로그인과 실제 사용 한도는 유지됩니다.</p>
+        <form method="dialog"><button value="cancel" autofocus>취소</button> <button value="remove">제거</button></form>
+      </dialog>
+      <dialog id="install-google" aria-labelledby="install-google-title">
+        <h2 id="install-google-title">공식 Antigravity CLI를 자동 설치할까요?</h2>
+        <p>Google 공식 설치 스크립트(<code id="install-google-url">https://antigravity.google/cli/install.sh</code>)로 사용자 폴더(<code id="install-google-path">~/.local/bin/agy</code>)에 설치한 뒤 바로 Google 로그인을 이어갑니다.</p>
+        <p>권한 확인이 필요한 환경에서만 터미널이 열리며, 로그인 완료 후 평상시에는 백그라운드 메모리를 차지하지 않습니다.</p>
+        <form method="dialog"><button value="cancel" autofocus>취소</button> <button value="install">동의 후 자동 진행</button></form>
+      </dialog>
+      <dialog id="transfer-google" aria-labelledby="transfer-title">
+        <h2 id="transfer-title">공식 Antigravity 직접 연결을 옮길까요?</h2>
+        <p id="transfer-target"></p>
+        <p>공식 Antigravity CLI는 OS 보안 키링을 공유하므로 한 번에 한 계정만 직접 조회할 수 있습니다. 기존 프로필의 직접 연결을 해제하고 이 프로필로 전환합니다.</p>
+        <form method="dialog"><button value="cancel" autofocus>취소</button> <button value="transfer">이 계정으로 전환</button></form>
+      </dialog>
+      <dialog id="switch-google" aria-labelledby="switch-title">
+        <h2 id="switch-title">Google 계정을 전환할까요?</h2>
+        <p id="switch-google-instructions">공식 Antigravity CLI는 OS 보안 키링을 공유합니다. 터미널이 열리면 기존 계정을 로그아웃(<code>/logout</code>)한 뒤 새 Google 계정으로 로그인하세요.</p>
+        <form method="dialog"><button value="cancel" autofocus>취소</button> <button id="switch-google-confirm" value="switch">계정 전환 진행</button></form>
+      </dialog>
+      <details><summary>계정 추가</summary>
+        <form id="add-account">
+          <label>상품 <select name="product"><option value="codex">OpenAI Codex</option><option value="claude">Claude 개인 구독</option><option value="antigravity">Google Antigravity · 모델 한도</option><option value="geminiApp">Google Gemini 앱</option></select></label>
+          <label>별칭 <input name="alias" required maxlength="64"></label><button>추가</button>
+        </form>
+      </details>
+      <div id="detail" hidden>
+      <h2 id="source"></h2>
+      <strong id="remaining">—</strong>
+      <p id="account-status" role="status">상태 확인 중</p>
+      <ul id="rows"></ul>
+      <p id="credit-detail">남은 리셋권: <span id="credits">정보 없음</span><span id="credit-expiries"></span></p>
+      <p id="checked-detail"><span id="checked-label">마지막 성공</span>: <span id="account-checked">아직 없음</span></p>
+      <p id="min-interval-note" hidden>Antigravity CLI 직접 조회는 최소 3분 간격이 적용됩니다.</p>
+      <button id="refresh">새로고침</button>
+      <button id="login">로그인</button>
+      <button id="cancel" hidden>로그인 취소</button>
+      <div id="google-direct" hidden>
+        <p id="google-pair-hint" hidden></p>
+        <div id="google-actions" hidden>
+          <button id="google-login" type="button">Google 계정 연결</button>
+          <button id="copy-google-login" type="button" hidden>로그인 명령 복사</button>
+          <p id="google-copy-result" role="status" hidden></p>
+          <button id="install-google-cli" type="button" hidden>공식 설치 안내 보기</button>
+          <button id="google-switch" type="button" hidden>계정 전환</button>
+          <button id="google-disconnect" type="button" hidden>연결 해제</button>
+          <p id="google-idle-hint" hidden></p>
+        </div>
+        <div id="google-pending" hidden>
+          <p id="google-pending-text"></p>
+          <button id="confirm-google-bind" type="button">감지된 계정 바로 연결</button>
+          <button id="other-google-login" type="button">다른 계정으로 로그인</button>
+          <button id="cancel-google-pending" type="button">취소</button>
+        </div>
+        <div id="google-signing-in" hidden>
+          <button id="confirm-google-login" type="button">로그인 완료 확인</button>
+          <details id="google-manual-wrap" hidden>
+            <summary>터미널 창이 열리지 않았거나 닫혔나요?</summary>
+            <p>아래 공식 명령을 터미널에 붙여넣어 실행한 뒤 <strong>로그인 완료 확인</strong>을 눌러 주세요.</p>
+            <pre id="google-manual-cmd"></pre>
+          </details>
+        </div>
+      </div>
+      <div id="official-usage" hidden>
+        <button id="open-usage" type="button"></button>
+        <p id="usage-guide"></p>
+        <p id="usage-error" role="alert" hidden></p>
+        <button id="usage-help" type="button" hidden>공식 안내 열기</button>
+      </div>
+      <form id="verify" hidden>
+        <strong id="verify-target"></strong>
+        <p id="verify-guide"></p>
+        <label><span id="verify-percent"></span> <input name="percent" type="number" min="0" max="100" step="any" required></label>
+        <label hidden>공식 리셋 날짜 (현지) <input name="resetDate" type="date" required disabled></label>
+        <label hidden>공식 리셋 시 (현지)
+          <select name="resetHour" required disabled>
+            <option value="">시 선택</option>
+            <option value="00">00시</option>
+            <option value="01">01시</option>
+            <option value="02">02시</option>
+            <option value="03">03시</option>
+            <option value="04">04시</option>
+            <option value="05">05시</option>
+            <option value="06">06시</option>
+            <option value="07">07시</option>
+            <option value="08">08시</option>
+            <option value="09">09시</option>
+            <option value="10">10시</option>
+            <option value="11">11시</option>
+            <option value="12">12시</option>
+            <option value="13">13시</option>
+            <option value="14">14시</option>
+            <option value="15">15시</option>
+            <option value="16">16시</option>
+            <option value="17">17시</option>
+            <option value="18">18시</option>
+            <option value="19">19시</option>
+            <option value="20">20시</option>
+            <option value="21">21시</option>
+            <option value="22">22시</option>
+            <option value="23">23시</option>
+          </select>
+        </label>
+        <label>공식 리셋 시각 (현지) <input name="resetAt" type="datetime-local" step="1" required></label>
+        <label><input type="checkbox" required> 공식 화면의 계정과 시간창이 대조할 한도와 일치합니다.</label>
+        <button>이 계정의 대표 한도 대조</button>
+        <p id="verify-error" role="alert"></p>
+      </form>
+      <p id="verification" hidden></p>
+      <details id="cli" hidden><summary id="cli-summary">CLI 상태줄로 자동 표시 (선택)</summary>
+        <p>이미 터미널에서 공식 CLI를 직접 쓰는 경우에만 연결하세요. 상태줄 수치를 공식 사용량 화면과 대조하면 메뉴 막대에 표시합니다.</p>
+        <form id="connect">
+          <label id="profile-label">CLAUDE_CONFIG_DIR 절대 경로 <input name="profile"></label>
+          <label id="email-label">공식 Antigravity에 로그인한 이메일 <input name="email" type="email" autocomplete="off"></label>
+          <label><input type="checkbox" name="qa" required> 이 계정의 공식 상태줄 수집에 동의합니다.</label>
+          <button>공식 CLI 프로필 연결</button>
+        </form>
+        <details id="instructions"><summary>상태줄 연결 방법</summary><p>공식 CLI의 statusLine.command에 아래 명령을 지정하세요. 기존 명령이 있으면 아래 명령 뒤에 <code> --pass | ( 기존 명령 )</code>을 붙여 출력을 유지하세요. 다른 설정은 유지합니다.</p>
+          <pre id="collector"></pre><p>새 터미널 세션을 다음 명령으로 시작하세요. 이전 세션은 연결되지 않습니다.</p><pre id="launch"></pre>
+          <p>연결 해제 후 설치한 수집 명령만 제거하고 원래 상태줄 명령을 복원하세요.</p><button id="disconnect" type="button">연결 해제</button>
+        </details>
+        <ul id="cli-rows"></ul>
+      </details>
+      <details><summary>별칭 · 상단바 순서 · 계정 관리</summary>
+        <form id="rename"><label>새 별칭 <input name="alias" maxlength="64" required></label><button>이름 변경</button></form>
+        <form id="pin"><label>상단바 위치 <select name="slot"></select></label><button>적용</button></form>
+      </details></div>
+      <p>
+        <label for="refresh-mode">잔량 확인 주기</label>
+        <select id="refresh-mode" disabled>
+          <option value="adaptive">자동: 5분 · 잔량 20% 이하 1분</option>
+          <option value="oneMinute">고정 1분</option>
+          <option value="fiveMinutes">고정 5분</option>
+          <option value="fifteenMinutes">고정 15분</option>
+          <option value="manual">수동 전용</option>
+        </select>
+      </p>
+    </section>
+    <section>
+      <h2>Codex 리셋 관련 공지</h2>
+      <p id="news-status" role="status">상태 확인 중</p>
+      <ul id="posts"></ul>
+      <p>공지 마지막 확인: <span id="news-checked">아직 없음</span></p>
+    </section>
+    <p id="error" role="alert"></p>
+    <section id="diagnostics">
+      <details><summary>실행 진단 · <span id="app-build"></span></summary>
+        <p id="tray-status" role="status"></p>
+        <button id="retry-tray" type="button">메뉴 막대 다시 시도</button>
+        <button id="open-logs" type="button">시작 로그 폴더 열기</button>
+        <button id="quit-app" type="button">종료</button>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+# Build and package outputs (regenerated on the target OS)
+/target/
+/node_modules/
+/binaries/
+/gen/
+# Keep only the downloadable releases.
+/dist/**
+!/dist/macos/
+!/dist/windows/
+!/dist/macos/Codex Reset_0.2.3_aarch64.dmg
+!/dist/windows/Codex Reset_0.2.3_x64-setup.exe
+
+# Local credentials, signing keys and account state
+.env
+.env.*
+!.env.example
+.npmrc
+.codex/
+.claude.json
+.claude/projects/
+.gemini/
+.antigravity/
+# Private QA exports, screenshots and local account copies
+/private/
+/docs/
+/HANDOFF.md
+CodexHome/
+CodexProfiles/
+local.codexreset.desktop/
+statusline/
+antigravity-workdir/
+accounts.json
+accounts.json.bak
+refresh-mode.json
+codex-rss.json
+startup.jsonl*
+startup.*.jsonl
+auth.json
+auth.json.bak
+binding.json
+direct.json
+quota.json
+identity-key
+.credentials.json
+.git-credentials
+.netrc
+_netrc
+.ssh/
+*.p8
+*.taurikey
+*.pem
+*.p12
+*.pfx
+*.key
+
+# Local workspace files
+.claude/settings.local.json
+.vs/
+.idea/
+*.user
+*.suo
+*.pdb
+*.dmp
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,110 @@
+{
+  "description": "Codex 데이터 계약 예시. macPreflight는 2026-12-02 빈 전용 홈에서 관찰한 결과이고, 나머지 요청·응답 쌍과 수치는 합성 예시다. 실제 계정이나 로그인 URL이 아니다. RSS 예시에는 공식 변경 내역의 항목을 발췌했다.",
+  "macPreflight": {
+    "date": "2026-12-02",
+    "os": "macOS 15.8.3 arm64",
+    "codexCli": "0.173.0",
+    "privateHome": "empty",
+    "initialized": true,
+    "accountRead": {"account": null, "requiresOpenaiAuth": true},
+    "unauthenticatedRateLimitsRead": {
+      "id": 3,
+      "error": {"code": -32600, "message": "codex account authentication required to read rate limits"}
+    },
+    "loginUrlHostOnly": "auth.openai.com",
+    "loginCancelStatus": "canceled",
+    "verifiedAuthenticatedQuota": false
+  },
+  "codex": {
+    "transport": "stdio, UTF-8, one JSON object per line; jsonrpc header omitted",
+    "flow": [
+      {
+        "request": {"method": "initialize", "id": 1, "params": {"clientInfo": {"name": "codex_quota_bar", "version": "0.1.0"}}},
+        "responseSubset": {"id": 1, "result": {"platformFamily": "unix", "platformOs": "macos"}},
+        "clientNotification": {"method": "initialized", "params": {}}
+      },
+      {
+        "request": {"method": "account/read", "id": 2, "params": {"refreshToken": false}},
+        "response": {"id": 2, "result": {"account": null, "requiresOpenaiAuth": true}}
+      },
+      {
+        "request": {"method": "account/login/start", "id": 3, "params": {"type": "chatgpt"}},
+        "response": {"id": 3, "result": {"type": "chatgpt", "loginId": "example-login-id", "authUrl": "https://auth.openai.com/EXAMPLE-NOT-A-LOGIN-LINK"}},
+        "serverNotificationAfterUserApproval": {"method": "account/login/completed", "params": {"loginId": "example-login-id", "success": true, "error": null}},
+        "alternativeOnUserCancel": {
+          "request": {"method": "account/login/cancel", "id": 4, "params": {"loginId": "example-login-id"}},
+          "response": {"id": 4, "result": {"status": "canceled"}}
+        }
+      },
+      {
+        "request": {"method": "account/read", "id": 5, "params": {"refreshToken": false}},
+        "response": {"id": 5, "result": {"account": {"type": "chatgpt", "email": null, "planType": "plus"}, "requiresOpenaiAuth": true}}
+      },
+      {
+        "request": {"method": "account/rateLimits/read", "id": 6},
+        "responseExample": "#/codex/multipleWindows/response"
+      }
+    ],
+    "multipleWindows": {
+      "response": {
+        "id": 6,
+        "result": {
+          "rateLimits": {
+            "limitId": "codex",
+            "primary": {"usedPercent": 28, "windowDurationMins": 300, "resetsAt": 1796169600},
+            "secondary": {"usedPercent": 61, "windowDurationMins": 10080, "resetsAt": 1796774400}
+          },
+          "rateLimitsByLimitId": {
+            "codex": {
+              "limitId": "codex",
+              "limitName": null,
+              "primary": {"usedPercent": 28, "windowDurationMins": 300, "resetsAt": 1796169600},
+              "secondary": {"usedPercent": 61, "windowDurationMins": 10080, "resetsAt": 1796774400}
+            },
+            "codex_other": {
+              "limitId": "codex_other",
+              "limitName": "추가 한도 예시",
+              "primary": {"usedPercent": 100, "windowDurationMins": 60, "resetsAt": null},
+              "secondary": null
+            }
+          },
+          "rateLimitResetCredits": {"availableCount": 0, "credits": []}
+        }
+      },
+      "expectedDisplay": {
+        "checkedAtExample": "2026-12-01T23:00:00Z",
+        "representative": {"bucket": "codex", "window": "primary", "label": "72%"},
+        "remainingByWindow": {"codex.primary": "72%", "codex.secondary": "39%", "codex_other.primary": "0%"},
+        "primaryResetInAsiaSeoul": "2026-12-02 09:00",
+        "additionalWindowReset": "정보 없음",
+        "resetCredits": "0개"
+      }
+    },
+    "legacySingleBucket": {
+      "response": {"id": 6, "result": {"rateLimits": {"primary": null, "secondary": {"usedPercent": 96, "resetsAt": null, "windowDurationMins": null}}}},
+      "expectedDisplay": {"representativeWindow": "secondary", "label": "4%", "nextReset": "정보 없음", "resetCredits": "정보 없음"}
+    },
+    "zeroAndUnknownCases": [
+      {"resultFields": {"rateLimitResetCredits": {"availableCount": 0, "credits": []}}, "expected": "0개"},
+      {"resultFields": {"rateLimitResetCredits": {"availableCount": 2, "credits": []}}, "expected": "2개"},
+      {"resultFields": {"rateLimitResetCredits": null}, "expected": "정보 없음"},
+      {"resultFields": {}, "expected": "정보 없음"},
+      {"resultFields": {"rateLimitResetCredits": {}}, "expected": "정보 없음"},
+      {"resultFields": {"rateLimitResetCredits": {"availableCount": null}}, "expected": "정보 없음"}
+    ]
+  },
+  "rssAnnouncements": {
+    "request": {
+      "method": "GET",
+      "url": "https://learn.chatgpt.com/docs/changelog/rss.xml",
+      "minimumIntervalSeconds": 86400
+    },
+    "exampleXml": "<rss version=\"2.0\"><channel><item><title>Usage resets and Browser Developer mode</title><link>https://developers.openai.com/codex/changelog/#codex-2026-06-11-app</link><description>Reset eligible usage limits.</description><pubDate>Thu, 11 Jun 2026 00:00:00 GMT</pubDate></item><item><title>Codex CLI release</title><link>https://developers.openai.com/codex/changelog/#release</link></item></channel></rss>",
+    "expectedDisplay": {
+      "count": 1,
+      "postedInAsiaSeoul": "2026-06-11 09:00",
+      "changesAccountData": false
+    },
+    "failure": "이전 목록과 마지막 성공 시각을 유지한다."
+  }
+}

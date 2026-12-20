@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Codex Reset",
+  "version": "0.2.3",
+  "identifier": "local.codexreset.desktop",
+  "build": {
+    "frontendDist": "ui",
+    "beforeBuildCommand": "npm run prepare:codex",
+    "beforeDevCommand": "npm run prepare:codex"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {"label": "main", "title": "계정별 사용량 한도", "width": 410, "height": 530, "create": false}
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'",
+      "capabilities": [
+        {"identifier": "panel-events", "windows": ["main"], "permissions": ["core:event:allow-listen"]}
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "macOS": {"signingIdentity": "-"},
+    "externalBin": ["binaries/codex"],
+    "resources": {
+      "LICENSE": "licenses/Codex_Reset-LICENSE",
+      "licenses/codex/": "licenses/codex/"
+    },
+    "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"]
+  }
+}

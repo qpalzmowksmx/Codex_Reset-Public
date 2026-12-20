@@ -1,0 +1,35 @@
+(version 1)
+(allow default)
+
+; The CLI may fetch its own quota, but cannot contact Launch Services, a browser,
+; or the window server. Children inherit these rules, including the status line.
+(deny appleevent-send)
+(deny file-write* (subpath (param "BIN_DIR")))
+(deny mach-lookup)
+(allow mach-lookup
+    (global-name "com.apple.SecurityServer")
+    (global-name "com.apple.securityd")
+    (global-name "com.apple.secd")
+    (global-name "com.apple.trustd")
+    (global-name "com.apple.trustd.agent")
+    (global-name "com.apple.SystemConfiguration.configd")
+    (global-name "com.apple.system.opendirectoryd.libinfo")
+    (global-name "com.apple.system.opendirectoryd.membership")
+    (global-name "com.apple.mDNSResponder")
+    (global-name "com.apple.networkd")
+    (global-name "com.apple.networkserviceproxy")
+    (global-name "com.apple.cfprefsd.daemon")
+    (global-name "com.apple.cfprefsd.agent")
+    (global-name "com.apple.system.notification_center")
+    (global-name "com.apple.logd"))
+
+(deny process-exec*)
+(allow process-exec
+    (literal (param "CLI"))
+    (literal "/usr/bin/security")
+    (literal "/usr/sbin/scutil")
+    (literal "/bin/sh")
+    (literal "/bin/bash")
+    (literal "/bin/zsh")
+    (literal "/usr/bin/env")
+    (literal "/usr/bin/nc"))

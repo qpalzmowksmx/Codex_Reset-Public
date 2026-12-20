@@ -1,0 +1,16 @@
+{
+  "name": "codex-reset",
+  "version": "0.2.3",
+  "private": true,
+  "scripts": {
+    "prepare:codex": "node scripts/prepare-codex.mjs",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "package": "node scripts/package.mjs",
+    "test": "npm run prepare:codex && cargo test"
+  },
+  "devDependencies": {
+    "@openai/codex": "0.173.0",
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}
